@@ -65,3 +65,5 @@ button {
 }
 button:disabled { opacity: 0.6; }
 button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 6px 12px; }
+.notice { color: var(--accent); margin: 0; }
+button.link { background: none; color: var(--muted); padding: 0; margin-top: 16px; text-decoration: underline; font-size: 0.9rem; }

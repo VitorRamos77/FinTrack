@@ -38,10 +38,20 @@ function NotConfigured() {
   )
 }
 
+function translateAuthError(message: string): string {
+  if (message === 'Invalid login credentials') return 'E-mail ou senha incorretos.'
+  if (message === 'Email not confirmed') return 'Confirme o e-mail pelo link que enviamos antes de entrar.'
+  if (message.includes('Database error saving new user')) return 'Cadastro fechado: o FinTrack já tem dono.'
+  if (message.includes('Password should be at least')) return 'A senha precisa ter pelo menos 6 caracteres.'
+  return message
+}
+
 function Login() {
+  const [mode, setMode] = useState<'entrar' | 'criar'>('entrar')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   async function submit(e: FormEvent) {
@@ -52,15 +62,25 @@ function Login() {
     }
     setBusy(true)
     setError(null)
-    const { error } = await supabase!.auth.signInWithPassword({ email, password })
+    setNotice(null)
+    if (mode === 'entrar') {
+      const { error } = await supabase!.auth.signInWithPassword({ email, password })
+      if (error) setError(translateAuthError(error.message))
+    } else {
+      const { data, error } = await supabase!.auth.signUp({ email, password })
+      if (error) setError(translateAuthError(error.message))
+      else if (!data.session) {
+        setNotice('Conta criada. Abra o link que chegou no seu e-mail para confirmar e depois entre aqui.')
+        setMode('entrar')
+      }
+    }
     setBusy(false)
-    if (error) setError(error.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : error.message)
   }
 
   return (
     <main className="card">
       <h1>FinTrack</h1>
-      <p className="muted">Entre para ver suas finanças.</p>
+      <p className="muted">{mode === 'entrar' ? 'Entre para ver suas finanças.' : 'Primeiro acesso: crie a sua conta.'}</p>
       <form onSubmit={submit} className="stack" noValidate>
         <label>
           E-mail
@@ -78,7 +98,7 @@ function Login() {
           Senha
           <input
             type="password"
-            autoComplete="current-password"
+            autoComplete={mode === 'entrar' ? 'current-password' : 'new-password'}
             value={password}
             onChange={(e) => {
               setPassword(e.target.value)
@@ -87,10 +107,21 @@ function Login() {
           />
         </label>
         {error && <p className="error">{error}</p>}
+        {notice && <p className="notice">{notice}</p>}
         <button type="submit" disabled={busy}>
-          {busy ? 'Entrando…' : 'Entrar'}
+          {busy ? 'Aguarde…' : mode === 'entrar' ? 'Entrar' : 'Criar conta'}
         </button>
       </form>
+      <button
+        type="button"
+        className="link"
+        onClick={() => {
+          setMode(mode === 'entrar' ? 'criar' : 'entrar')
+          setError(null)
+        }}
+      >
+        {mode === 'entrar' ? 'Primeiro acesso? Criar conta' : 'Já tenho conta'}
+      </button>
     </main>
   )
 }
