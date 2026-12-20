@@ -1,0 +1,44 @@
+# Gera o APK só quando a parte nativa muda. Mudanças de tela/regra vão pelo site e não precisam disto.
+name: Gerar APK Android
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'capacitor.config.ts', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Chave de assinatura
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Falta o secret ANDROID_KEYSTORE_BASE64"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/fintrack.jks"
+          echo "FINTRACK_KEYSTORE=$RUNNER_TEMP/fintrack.jks" >> "$GITHUB_ENV"
+      - name: Compilar APK
+        working-directory: android
+        env:
+          FINTRACK_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          FINTRACK_KEY_ALIAS: fintrack
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Publicar em releases/android-latest
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk FinTrack.apk
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest FinTrack.apk --title "FinTrack Android (build ${{ github.run_number }})" \
+            --notes "Instale por cima da versão anterior. Só é preciso quando a parte nativa muda."
