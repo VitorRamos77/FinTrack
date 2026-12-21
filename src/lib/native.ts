@@ -11,6 +11,8 @@ export type StatusCaptura = {
   vistos: string[]
   semRestricaoBateria: boolean
   androidSdk: number
+  permissaoAvisos: boolean
+  biometriaDisponivel: boolean
 }
 
 export interface FinTrackPlugin {
@@ -22,6 +24,12 @@ export interface FinTrackPlugin {
   abrirPermissao(): Promise<void>
   abrirInfoDoApp(): Promise<void>
   abrirBateria(): Promise<void>
+  /** Android 13+: pede permissão para mostrar avisos do FinTrack. */
+  pedirPermissaoAvisos(): Promise<{ permitido: boolean }>
+  /** Busca já os avisos pendentes no servidor (o app também busca sozinho a cada 15 min). */
+  buscarAvisos(): Promise<void>
+  /** Digital (ou PIN da tela no Android 11+). */
+  autenticar(opts?: { titulo?: string }): Promise<{ ok: boolean; erro?: string }>
 }
 
 export const FinTrack = registerPlugin<FinTrackPlugin>('FinTrack')

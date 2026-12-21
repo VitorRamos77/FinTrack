@@ -8,14 +8,23 @@ import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
 
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentActivity;
+
+import android.Manifest;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 import org.json.JSONException;
 
@@ -24,7 +33,9 @@ import java.util.List;
 import java.util.Set;
 
 /** Ponte entre o site (JavaScript) e a parte nativa: permissão, configuração e estado da captura. */
-@CapacitorPlugin(name = "FinTrack")
+@CapacitorPlugin(
+        name = "FinTrack",
+        permissions = @Permission(strings = {Manifest.permission.POST_NOTIFICATIONS}, alias = "avisos"))
 public class FinTrackPlugin extends Plugin {
 
     @PluginMethod
@@ -42,6 +53,9 @@ public class FinTrackPlugin extends Plugin {
         PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
         r.put("semRestricaoBateria", pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()));
         r.put("androidSdk", Build.VERSION.SDK_INT);
+        r.put("permissaoAvisos", AvisosWorker.podeNotificar(c));
+        r.put("biometriaDisponivel", BiometricManager.from(c).canAuthenticate(autenticadores())
+                == BiometricManager.BIOMETRIC_SUCCESS);
         call.resolve(r);
     }
 
@@ -55,6 +69,7 @@ public class FinTrackPlugin extends Plugin {
         }
         Store.configurar(getContext(), endpoint, call.getString("apiKey"), token);
         SendWorker.agendar(getContext());
+        AvisosWorker.agendarPeriodico(getContext());
         call.resolve();
     }
 
@@ -126,5 +141,82 @@ public class FinTrackPlugin extends Plugin {
                 call.reject("Não consegui abrir as configurações: " + e.getMessage());
             }
         }
+    }
+
+    /** Android 13+: pede a permissão para o FinTrack mostrar avisos (alertas, lembretes, resumos). */
+    @PluginMethod
+    public void pedirPermissaoAvisos(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 33 || getPermissionState("avisos") == PermissionState.GRANTED) {
+            avisosResultado(call);
+            return;
+        }
+        requestPermissionForAlias("avisos", call, "avisosCallback");
+    }
+
+    @PermissionCallback
+    private void avisosCallback(PluginCall call) {
+        avisosResultado(call);
+    }
+
+    private void avisosResultado(PluginCall call) {
+        AvisosWorker.criarCanal(getContext());
+        JSObject r = new JSObject();
+        r.put("permitido", AvisosWorker.podeNotificar(getContext()));
+        call.resolve(r);
+    }
+
+    /** Busca avisos pendentes agora (além da checagem automática a cada 15 min). */
+    @PluginMethod
+    public void buscarAvisos(PluginCall call) {
+        AvisosWorker.buscarAgora(getContext());
+        call.resolve();
+    }
+
+    private static int autenticadores() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                : BiometricManager.Authenticators.BIOMETRIC_WEAK;
+    }
+
+    /** Pede a digital (ou o PIN/padrão da tela, no Android 11+). Resolve {ok: true|false, erro?}. */
+    @PluginMethod
+    public void autenticar(PluginCall call) {
+        FragmentActivity act = getActivity();
+        if (act == null) {
+            call.reject("Sem tela ativa");
+            return;
+        }
+        String titulo = call.getString("titulo", "Desbloquear o FinTrack");
+        act.runOnUiThread(() -> {
+            BiometricPrompt.PromptInfo.Builder info = new BiometricPrompt.PromptInfo.Builder()
+                    .setTitle(titulo)
+                    .setAllowedAuthenticators(autenticadores());
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) info.setNegativeButtonText("Cancelar");
+            BiometricPrompt prompt = new BiometricPrompt(act, ContextCompat.getMainExecutor(act),
+                    new BiometricPrompt.AuthenticationCallback() {
+                        @Override
+                        public void onAuthenticationSucceeded(@androidx.annotation.NonNull BiometricPrompt.AuthenticationResult result) {
+                            JSObject r = new JSObject();
+                            r.put("ok", true);
+                            call.resolve(r);
+                        }
+
+                        @Override
+                        public void onAuthenticationError(int code, @androidx.annotation.NonNull CharSequence msg) {
+                            JSObject r = new JSObject();
+                            r.put("ok", false);
+                            r.put("erro", msg.toString());
+                            call.resolve(r);
+                        }
+                    });
+            try {
+                prompt.authenticate(info.build());
+            } catch (Exception e) {
+                JSObject r = new JSObject();
+                r.put("ok", false);
+                r.put("erro", e.getMessage());
+                call.resolve(r);
+            }
+        });
     }
 }

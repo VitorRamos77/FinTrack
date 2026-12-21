@@ -86,3 +86,18 @@ a { color: var(--accent); }
 button.link.inline { margin: 0 0 0 8px; font-size: 0.8rem; }
 .notifs button.link.inline { margin: 4px 0 0; }
 details summary { cursor: pointer; margin-top: 12px; }
+
+/* Navegação por abas: barra fixa embaixo no celular, no topo da página no computador. */
+.pagina { padding-bottom: 80px; }
+.abas {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: flex; overflow-x: auto; gap: 4px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  background: var(--card); border-top: 1px solid var(--border);
+}
+.abas button { flex: 1 0 auto; background: transparent; color: var(--muted); padding: 8px 10px; font-size: 0.85rem; }
+.abas button.ativa { background: var(--bg); color: var(--accent); font-weight: 600; }
+@media (min-width: 900px) {
+  .abas { justify-content: center; }
+  .abas button { flex: 0 0 auto; }
+}

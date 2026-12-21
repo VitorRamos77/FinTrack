@@ -78,6 +78,7 @@ public class SendWorker extends Worker {
             int code = con.getResponseCode();
             if (code >= 200 && code < 300) {
                 Store.removerEnviados(c, chaves);
+                AvisosWorker.buscarAgora(c); // a compra pode ter gerado um alerta (ex.: orçamento estourado)
                 if (Store.fila(c).length() > 0) agendar(c); // sobrou fila: próximo lote
                 return Result.success();
             }

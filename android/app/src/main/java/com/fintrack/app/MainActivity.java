@@ -11,5 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(FinTrackPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        AvisosWorker.criarCanal(this);
+        if (Store.configurado(this)) AvisosWorker.agendarPeriodico(this);
     }
 }

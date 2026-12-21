@@ -4,6 +4,14 @@ import { supabase } from './lib/supabase'
 import { isNative } from './lib/native'
 import { Captura } from './components/Captura'
 import { Notificacoes } from './components/Notificacoes'
+import { Lancamentos } from './fase2/Lancamentos'
+import { AjustesCategorizacao } from './fase2/AjustesCategorizacao'
+import { Controle } from './fase3/Controle'
+import { Inicio } from './fase4/Inicio'
+import { Patrimonio } from './fase4/Patrimonio'
+import { Perguntar } from './fase5/Perguntar'
+import { AjustesExtras } from './fase5/AjustesExtras'
+import { Bloqueio } from './fase5/Bloqueio'
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -132,25 +140,82 @@ function Login() {
   )
 }
 
+type Aba = 'inicio' | 'lancamentos' | 'controle' | 'patrimonio' | 'perguntar' | 'ajustes'
+
+const ABAS: { id: Aba; nome: string }[] = [
+  { id: 'inicio', nome: 'Início' },
+  { id: 'lancamentos', nome: 'Lançamentos' },
+  { id: 'controle', nome: 'Controle' },
+  { id: 'patrimonio', nome: 'Patrimônio' },
+  { id: 'perguntar', nome: 'Perguntar' },
+  { id: 'ajustes', nome: 'Ajustes' },
+]
+
+function abaInicial(): Aba {
+  const h = location.hash.slice(1) as Aba
+  return ABAS.some((a) => a.id === h) ? h : 'inicio'
+}
+
 function Home({ session }: { session: Session }) {
+  const [aba, setAba] = useState<Aba>(abaInicial)
+
+  useEffect(() => {
+    // Categorias iniciais no primeiro uso (não duplica).
+    supabase!.rpc('garantir_categorias_padrao')
+  }, [])
+
+  useEffect(() => {
+    const onHash = () => setAba(abaInicial())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  function ir(a: Aba) {
+    location.hash = a
+    setAba(a)
+    window.scrollTo(0, 0)
+  }
+
   return (
-    <div className="pagina">
-      <header className="row topo">
-        <h1>FinTrack</h1>
-        <button
-          className="ghost"
-          onClick={() => {
-            if (confirm('Sair deste aparelho? Você vai precisar entrar de novo.')) supabase!.auth.signOut()
-          }}
-        >
-          Sair
-        </button>
-      </header>
-      <Captura />
-      <Notificacoes />
-      <p className="muted small rodape">
-        {session.user.email} · {isNative ? 'app Android' : 'navegador'} · versão do site {__BUILD_TIME__}
-      </p>
-    </div>
+    <Bloqueio>
+      <div className="pagina">
+        <header className="row topo">
+          <h1>FinTrack</h1>
+          <button
+            className="ghost"
+            onClick={() => {
+              if (confirm('Sair deste aparelho? Você vai precisar entrar de novo.')) supabase!.auth.signOut()
+            }}
+          >
+            Sair
+          </button>
+        </header>
+
+        {aba === 'inicio' && <Inicio />}
+        {aba === 'lancamentos' && <Lancamentos />}
+        {aba === 'controle' && <Controle />}
+        {aba === 'patrimonio' && <Patrimonio />}
+        {aba === 'perguntar' && <Perguntar />}
+        {aba === 'ajustes' && (
+          <>
+            <Captura />
+            <AjustesCategorizacao />
+            <AjustesExtras />
+            <Notificacoes />
+          </>
+        )}
+
+        <p className="muted small rodape">
+          {session.user.email} · {isNative ? 'app Android' : 'navegador'} · versão do site {__BUILD_TIME__}
+        </p>
+      </div>
+      <nav className="abas" aria-label="Seções">
+        {ABAS.map((a) => (
+          <button key={a.id} className={a.id === aba ? 'ativa' : ''} onClick={() => ir(a.id)}>
+            {a.nome}
+          </button>
+        ))}
+      </nav>
+    </Bloqueio>
   )
 }
