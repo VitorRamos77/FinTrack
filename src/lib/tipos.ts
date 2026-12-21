@@ -9,6 +9,7 @@ export type Conta = {
   dia_fechamento: number | null
   dia_vencimento: number | null
   saldo_inicial: number | string
+  decidida?: boolean // Fase 2: usuário já decidiu se monitora este cartão
 }
 
 export type Categoria = {
@@ -33,6 +34,8 @@ export type Transacao = {
   parcela_atual: number | null
   parcelas_total: number | null
   ignorada: boolean
+  conta_fixa_id: string | null // ligado a uma conta fixa (Fase 3)
+  duplicada_de?: string | null // Fase 2: mesma compra vinda de outro app
 }
 
 export type RegraCategoria = { id: string; padrao: string; categoria_id: string }

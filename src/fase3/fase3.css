@@ -1,0 +1,39 @@
+/* Aba Controle (Fase 3). Tudo prefixado com f3- para não colidir com outras fases. */
+.f3-sem-margem { margin: 0; }
+.f3-positivo { color: var(--accent); }
+.f3-negativo { color: var(--danger); }
+
+.f3-previsao h2 { font-size: 1.6rem; margin: 2px 0 12px; }
+.f3-conta { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; font-size: 0.92rem; }
+.f3-conta li { display: flex; justify-content: space-between; gap: 12px; }
+.f3-conta li span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.f3-conta .f3-sub { color: var(--muted); font-size: 0.82rem; padding-left: 12px; }
+.f3-conta .f3-total { border-top: 1px solid var(--border); padding-top: 6px; font-weight: 600; }
+
+.f3-orcamentos li, .f3-fixas li { border-top: 1px solid var(--border); padding-top: 10px; display: grid; gap: 6px; }
+.f3-orcamentos li:first-child, .f3-fixas li:first-child { border-top: 0; padding-top: 0; }
+.f3-bolinha { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.f3-barra { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.f3-barra > div { height: 100%; border-radius: 4px; transition: width 0.3s; }
+.f3-verde { background: #2f9e44; }
+.f3-amarelo { background: #f0b400; }
+.f3-vermelho { background: var(--danger); }
+.f3-orcamentos button.link.inline, .f3-fixas button.link.inline { margin: 0 0 0 10px; }
+
+.f3-status { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
+.f3-paga { color: var(--accent); border-color: var(--accent); }
+.f3-atrasada { color: var(--danger); border-color: var(--danger); }
+.f3-pendente { color: #b07d00; border-color: #f0b400; }
+.f3-inativa { color: var(--muted); }
+
+.f3-form { padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
+.f3-form select {
+  font: inherit; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+}
+.f3-duas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.f3-tipo { display: flex; gap: 8px; }
+.f3-tipo button, .f3-tipo button.ghost { flex: 1; padding: 8px 12px; border: 1px solid transparent; }
+.f3-tipo button.ghost { border-color: var(--border); }
+.f3-check { flex-direction: row; align-items: center; gap: 8px; }
+button.ghost.f3-perigo { color: var(--danger); border-color: var(--danger); }

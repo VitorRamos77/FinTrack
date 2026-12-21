@@ -56,7 +56,7 @@ export function Notificacoes() {
         </button>
       </header>
       <p className="muted small">
-        Texto cru, como o banco mandou. Na Fase 2 elas viram lançamentos com valor, lugar e categoria.
+        Texto cru, como o banco mandou. Cada uma vira um lançamento na aba Lançamentos.
       </p>
       {erro && <p className="error">{erro}</p>}
       {itens === null && !erro && <p className="muted">Carregando…</p>}

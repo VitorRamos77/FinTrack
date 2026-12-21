@@ -1,6 +1,8 @@
 // Recebe as notificações cruas que o celular captura e grava em notificacoes_brutas.
 // O celular se identifica com um token próprio (cabeçalho x-device-token); o banco guarda só o hash.
+// Depois de gravar, já transforma as notificações novas em lançamentos (Fase 2).
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { processarNotificacoes, type Resumo } from '../_shared/processar.ts'
 
 const MAX_ITENS = 200
 const MAX_TEXTO = 4000
@@ -70,5 +72,13 @@ Deno.serve(async (req) => {
   }
 
   await admin.from('dispositivos').update({ ultimo_envio: new Date().toISOString() }).eq('id', disp.id)
-  return json({ recebidas: linhas.length })
+
+  // Falha aqui não perde nada: a notificação fica 'nova' e é tentada de novo no próximo envio.
+  let processamento: Resumo | { erro: string } | null = null
+  try {
+    processamento = await processarNotificacoes(admin, disp.user_id, { status: ['nova'], limite: 300 })
+  } catch (e) {
+    processamento = { erro: e instanceof Error ? e.message : String(e) }
+  }
+  return json({ recebidas: linhas.length, processamento })
 })
