@@ -80,7 +80,11 @@ function Login() {
   return (
     <main className="card">
       <h1>FinTrack</h1>
-      <p className="muted">{mode === 'entrar' ? 'Entre para ver suas finanças.' : 'Primeiro acesso: crie a sua conta.'}</p>
+      <p className="muted">
+        {mode === 'entrar'
+          ? 'Você só entra uma vez neste aparelho: depois o FinTrack abre direto.'
+          : 'Primeiro acesso: crie a sua conta. Depois disso, ninguém mais consegue criar outra.'}
+      </p>
       <form onSubmit={submit} className="stack" noValidate>
         <label>
           E-mail
@@ -132,7 +136,12 @@ function Home({ session }: { session: Session }) {
     <main className="card">
       <header className="row">
         <h1>FinTrack</h1>
-        <button className="ghost" onClick={() => supabase!.auth.signOut()}>
+        <button
+          className="ghost"
+          onClick={() => {
+            if (confirm('Sair deste aparelho? Você vai precisar entrar de novo.')) supabase!.auth.signOut()
+          }}
+        >
           Sair
         </button>
       </header>
