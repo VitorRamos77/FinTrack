@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# FinTrack: classes chamadas por reflexão (plugin do Capacitor, serviço e worker).
+-keep class com.fintrack.app.** { *; }

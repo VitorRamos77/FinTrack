@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Capacitor } from '@capacitor/core'
 import { supabase } from './lib/supabase'
+import { isNative } from './lib/native'
+import { Captura } from './components/Captura'
+import { Notificacoes } from './components/Notificacoes'
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -131,10 +133,9 @@ function Login() {
 }
 
 function Home({ session }: { session: Session }) {
-  const native = Capacitor.isNativePlatform()
   return (
-    <main className="card">
-      <header className="row">
+    <div className="pagina">
+      <header className="row topo">
         <h1>FinTrack</h1>
         <button
           className="ghost"
@@ -145,16 +146,11 @@ function Home({ session }: { session: Session }) {
           Sair
         </button>
       </header>
-      <p>Olá, {session.user.email}.</p>
-      <ul className="info">
-        <li>
-          <span className="muted">Rodando em:</span> {native ? 'app Android' : 'navegador'}
-        </li>
-        <li>
-          <span className="muted">Versão do site:</span> {__BUILD_TIME__}
-        </li>
-      </ul>
-      <p className="muted">Fase 0 pronta. Próximo passo: capturar as notificações do Inter e do BB.</p>
-    </main>
+      <Captura />
+      <Notificacoes />
+      <p className="muted small rodape">
+        {session.user.email} · {isNative ? 'app Android' : 'navegador'} · versão do site {__BUILD_TIME__}
+      </p>
+    </div>
   )
 }

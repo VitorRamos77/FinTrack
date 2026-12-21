@@ -67,3 +67,22 @@ button:disabled { opacity: 0.6; }
 button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 6px 12px; }
 .notice { color: var(--accent); margin: 0; }
 button.link { background: none; color: var(--muted); padding: 0; margin-top: 16px; text-decoration: underline; font-size: 0.9rem; }
+h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+h3 { font-size: 1rem; margin: 1rem 0 0.25rem; }
+a { color: var(--accent); }
+.small { font-size: 0.8rem; }
+.pagina { max-width: 640px; margin: 0 auto; padding-top: 16px; display: grid; gap: 16px; }
+.pagina .card { margin: 0; max-width: none; }
+.topo h1 { margin: 0; }
+.rodape { text-align: center; }
+.botoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.passos { padding-left: 20px; display: grid; gap: 12px; }
+.passos li.ok::marker { content: '✓  '; color: var(--accent); }
+.passos li.ok strong { color: var(--muted); font-weight: 500; }
+.passos p { margin: 4px 0 0; font-size: 0.9rem; }
+.lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.lista .row { gap: 8px; }
+.notifs li { border-top: 1px solid var(--border); padding-top: 8px; overflow-wrap: anywhere; }
+button.link.inline { margin: 0 0 0 8px; font-size: 0.8rem; }
+.notifs button.link.inline { margin: 4px 0 0; }
+details summary { cursor: pointer; margin-top: 12px; }

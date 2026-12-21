@@ -8,7 +8,7 @@ App pessoal de finanças para Android e computador. Ele lê as notificações do
 |---|---|
 | Celular | Android |
 | Captura | Ler as notificações dos bancos |
-| Bancos | Inter, Banco do Brasil |
+| Bancos | Inter, Banco do Brasil, Samsung Wallet (só alguns cartões) |
 | Organização | Categoria automática que aprende com as suas correções |
 | Controle | Orçamento por categoria com alertas · previsão do saldo no fim do mês · contas fixas com lembrete |
 | Análise | Dashboard do mês comparado aos anteriores · gráfico por categoria e estabelecimento · alerta de gasto fora do padrão · patrimônio líquido · perguntas com IA |
@@ -69,7 +69,9 @@ Todas as tabelas têm segurança por linha (RLS): só o seu usuário lê e escre
 - **Pronto quando:** você faz uma compra e a notificação aparece na tabela em segundos. **Aqui você usa o app por 1 ou 2 semanas para juntarmos exemplos reais** de compra no débito e no crédito, Pix enviado e recebido, boleto, estorno e transferência.
 
 ### Fase 2 — lançamentos e categorias (2 sessões)
-- Parser do Inter e do BB numa Edge Function, com testes feitos a partir dos exemplos reais (anonimizados).
+- **Cartões monitorados:** você escolhe quais cartões contam (pelo nome ou pelos 4 últimos dígitos que aparecem na Samsung Wallet). As notificações dos outros cartões são ignoradas e apagadas.
+- **Sem lançamento em dobro:** quando a mesma compra chega pela Wallet e pelo app do banco, fica só uma.
+- Parser do Inter, do BB e da Samsung Wallet numa Edge Function, com testes feitos a partir dos exemplos reais (anonimizados).
 - Notificação nova vira transação na hora. A lista de transações permite editar, apagar e lançar na mão (para o que o banco não avisa).
 - Categoria automática: primeiro pelas suas regras; se não houver regra, uma lista inicial de palavras-chave (iFood, Uber, posto...); e, se ainda não souber, pergunta para você. Quando você corrige, o app pergunta "aplicar sempre para este estabelecimento?" e cria a regra.
 - **Pronto quando:** 1 semana de compras reais entra certa, sem você digitar nada.
