@@ -56,7 +56,7 @@ export function Bancos() {
       if (lista.length === 0) {
         setAviso(
           data?.listou
-            ? 'Nenhum banco liberado ainda. Em meu.pluggy.ai, abra "Acesso à API" e marque os bancos.'
+            ? 'Nenhum banco liberado ainda. Em passport.pluggy.ai, abra "Acesso via API", copie o itemId de cada banco e cole abaixo.'
             : 'A Pluggy não deixou listar os bancos. Cole abaixo o ID de cada conexão.',
         )
       } else if (lista.some((x) => !x.erro)) {
@@ -84,7 +84,7 @@ export function Bancos() {
   }
 
   async function remover(c: Conexao) {
-    if (!confirm(`Parar de buscar dados de ${c.instituicao ? nomeDaInstituicao(c.instituicao) : 'este banco'}? Os lançamentos que já vieram continuam.\n\nPara o banco não voltar para a lista, desmarque-o também em meu.pluggy.ai.`)) return
+    if (!confirm(`Parar de buscar dados de ${c.instituicao ? nomeDaInstituicao(c.instituicao) : 'este banco'}? Os lançamentos que já vieram continuam.\n\nPara o banco não voltar para a lista, desmarque-o também em passport.pluggy.ai.`)) return
     const { error } = await supabase!.from('conexoes_banco').delete().eq('id', c.id)
     if (error) setErro(error.message)
     await carregar()
@@ -132,13 +132,13 @@ export function Bancos() {
         <ol className="small">
           <li>
             Entre em{' '}
-            <a href="https://meu.pluggy.ai" target="_blank" rel="noreferrer">
-              meu.pluggy.ai
+            <a href="https://passport.pluggy.ai" target="_blank" rel="noreferrer">
+              passport.pluggy.ai
             </a>{' '}
             e conecte o banco. Espere voltar do app do banco antes de fechar.
           </li>
-          <li>Abra "Acesso à API", ative e marque os bancos.</li>
-          <li>Volte aqui e toque em "Buscar meus bancos". Se o banco não aparecer, cole o ID da conexão (Item ID):</li>
+          <li>Abra "Acesso via API", marque os bancos e copie o itemId de cada um.</li>
+          <li>Volte aqui e cole um itemId de cada vez:</li>
         </ol>
         <form className="f2-linha" onSubmit={adicionar}>
           <input

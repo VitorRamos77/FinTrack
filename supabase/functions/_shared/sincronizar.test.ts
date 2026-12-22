@@ -211,3 +211,39 @@ test('tradução: tipos de movimento', () => {
   assert.equal(tr(compra('9', '2026-12-22', 20, 'LOJA X'), CARTAO)!.data, CORTE)
   assert.equal(tr(compra('10', '2026-12-20', 10, 'LOJA', { currencyCode: 'USD', amountInAccountCurrency: 55 }), CARTAO)!.valor, -55)
 })
+
+test('nomes do banco: tira "compra com cartão", data e cidade cortada', () => {
+  const nome = (d: string, v = -10) => traduzir(conta('n', '2026-12-10', v, d), CORRENTE, CORTE)?.estabelecimento
+  assert.equal(nome('Compra com Cartão 09/12 15:14 LOJA AZUL'), 'LOJA AZUL')
+  assert.equal(nome('Compra no Debito - LOJA AZUL RIO DE JANEIR BRA'), 'LOJA AZUL')
+  assert.equal(nome('Pix - Enviado 09/12 18:18 FULANO DE TAL'), 'FULANO DE TAL')
+  assert.equal(nome('Pix recebido - FULANO DE TAL', 10), 'FULANO DE TAL')
+  assert.equal(nome('Pix-Recebimento Devolvido 09/12 11:27 FULANO DE TAL'), 'FULANO DE TAL')
+  assert.equal(nome('COMPRA CERTA MOVEIS'), 'COMPRA CERTA MOVEIS')
+})
+
+test('corretora do banco não é gasto; imposto é; provento é receita', () => {
+  const tipo = (d: string, v: number, mais = {}) => traduzir(conta('n', '2026-12-10', v, d, mais), CORRENTE, CORTE)?.tipo
+  assert.equal(tipo('Deb Liquidacao Coe - Ouro Com Capital Protegido', -1000), 'transferencia')
+  assert.equal(tipo('Debito Online TD - Prot. Prefixado Com Juros Semestrais', -400), 'transferencia')
+  assert.equal(tipo('Aplicacao - Fundo Dividendos FIA', -500), 'transferencia')
+  assert.equal(tipo('Estorno - Déb. B3 - Combo Investimento', 190), 'transferencia')
+  assert.equal(tipo('Imposto - IR/IOF - Tesouro Direto', -1), 'despesa')
+  assert.equal(tipo('Crédito Evento B3 - Prov Rendimento 10 XXXX11', 9), 'receita')
+  assert.equal(tipo('Crédito Tesouro Direto - Prov Juros TD', 30), 'receita')
+  assert.equal(tipo('Pix-Envio Devolvido 09/12 15:22 FULANO', 30), 'despesa')
+  assert.equal(tipo('Compra com Cartão 09/12 15:14 BAR B3', -30), 'despesa')
+})
+
+test('carga completa refaz nome e preenche categoria, sem trocar a escolhida', async () => {
+  const { t, rodar } = cenario({ pb: [conta('a', '2026-12-10', -20, 'SUPERMERCADO SOL'), conta('b', '2026-12-11', -30, 'SUPERMERCADO LUA')] })
+  await rodar()
+  const [a, b] = ['a', 'b'].map((id) => t.transacoes.find((l) => l.externo_id === id)!)
+  Object.assign(a, { categoria_id: null, estabelecimento: 'VELHO', tipo: 'receita' })
+  b.categoria_id = 'Delivery'
+  t.conexoes_banco[0].primeira_carga = true
+  await rodar()
+  assert.deepEqual([a.categoria_id, a.estabelecimento, a.tipo], ['Mercado', 'SUPERMERCADO SOL', 'despesa'])
+  assert.equal(b.categoria_id, 'Delivery')
+  assert.equal(t.transacoes.length, 2)
+})

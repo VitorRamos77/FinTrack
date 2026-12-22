@@ -142,6 +142,7 @@ const CIDADES = [
   'GOIANIA',
   'SAO PAULO',
   'RIO DE JANEIRO',
+  'RIO DE JANEIR', // cortado pelo limite de letras da maquininha
   'BELO HORIZONTE',
   'OSASCO',
   'BARUERI',

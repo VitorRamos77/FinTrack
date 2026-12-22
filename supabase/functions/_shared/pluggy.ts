@@ -175,7 +175,17 @@ export type LancamentoBanco = {
 const RE_FATURA = /(PAG(AMENTO|TO)?\b.*(FATURA|CARTAO|\bCART\b)|DEB(ITO)?\b.*FATURA|FATURA.*PAG)/
 const RE_PAGAMENTO_NO_CARTAO = /PAGAMENTO|PAGTO|\bPGTO\b|\bPAG\b.*(BOLETO|FATURA|DEBITO)/
 const RE_APLICACAO = /\b(APLICACAO|APLIC|RESGATE|RESG)\b|RENDE FACIL/
-const RE_RENDIMENTO = /RENDIMENTO|JUROS SOBRE|DIVIDENDO|\bJCP\b/
+const RE_RENDIMENTO = /RENDIMENTO|JUROS SOBRE|DIVIDENDO|\bJCP\b|EVENTO B3|\bPROV\b/
+/** Débito ou crédito da corretora do próprio banco: bolsa, Tesouro Direto, COE. */
+const RE_CORRETORA = /^(DEB|CRED|ESTORNO).*(\bB3\b|\bBM&F|\bTD\b|TESOURO DIRETO|\bCOE\b)/
+const RE_IMPOSTO = /IMPOSTO|\bIOF\b|\bTAXA\b|TARIFA/
+/** "Compra com Cartão 12/04 15:14 LOJA", "Pix - Enviado 06/06 18:18 FULANO": só o nome interessa. */
+const RE_PREFIXO_BANCO =
+  /^\s*(COMPRA (COM|NO) (CARTAO|DEBITO|CREDITO)|PIX\s*-?\s*(ENVIADO|RECEBIDO)|PIX\s*-\s*(ENVIO|RECEBIMENTO) DEVOLVIDO)\s*-?\s*(\d{2}\/\d{2}\s+\d{2}[:\s]?\d{2}\s+)?/
+const semPrefixo = (s: string | null | undefined) => {
+  if (!s) return null
+  return semAcentos(s).toUpperCase().replace(RE_PREFIXO_BANCO, '').trim() || s
+}
 const CAT_INVESTIMENTO = /^(investments?|automatic investment|fixed income|mutual funds|variable income|margin|pension)$/i
 
 const SUGESTOES: [RegExp, string][] = [
@@ -258,10 +268,11 @@ export function traduzir(t: TransacaoPluggy, conta: ContaPluggy, corte: string):
     if (saida && (/credit card payment/i.test(cat) || RE_FATURA.test(texto))) {
       ;[tipo, movimento, nome] = ['transferencia', 'fatura', 'PAGAMENTO FATURA']
     } else if (mesmoDono) [tipo, movimento] = ['transferencia', saida ? 'transferencia_enviada' : 'transferencia_recebida']
-    else if (op === 'RENDIMENTO_APLIC_FINANCEIRA' || RE_RENDIMENTO.test(texto)) [tipo, movimento] = [saida ? 'despesa' : 'receita', 'outro']
-    else if (op === 'RESGATE_APLIC_FINANCEIRA' || CAT_INVESTIMENTO.test(cat) || RE_APLICACAO.test(texto)) [tipo, movimento] = ['transferencia', 'outro']
-    else if (saida && /ESTORN|DEVOLU/.test(texto)) [tipo, movimento] = ['despesa', 'outro']
-    else if (!saida && /ESTORN|DEVOLU/.test(texto)) [tipo, movimento] = ['despesa', 'estorno']
+    else if (saida && RE_IMPOSTO.test(texto)) [tipo, movimento] = ['despesa', 'outro']
+    else if (!saida && (op === 'RENDIMENTO_APLIC_FINANCEIRA' || RE_RENDIMENTO.test(texto))) [tipo, movimento] = ['receita', 'outro']
+    else if (op === 'RESGATE_APLIC_FINANCEIRA' || RE_CORRETORA.test(texto) || CAT_INVESTIMENTO.test(cat) || RE_APLICACAO.test(texto)) [tipo, movimento] = ['transferencia', 'outro']
+    else if (saida && /ESTORN|DEVOL[UV]/.test(texto)) [tipo, movimento] = ['despesa', 'outro']
+    else if (!saida && /ESTORN|DEVOL[UV]/.test(texto)) [tipo, movimento] = ['despesa', 'estorno']
     else if (op === 'PIX' || op === 'TED' || op === 'DOC' || /\bPIX\b|\bTED\b/.test(texto))
       [tipo, movimento] = [saida ? 'despesa' : 'receita', saida ? 'pix_enviado' : 'pix_recebido']
     else if (op === 'SAQUE') [tipo, movimento] = ['despesa', 'saque']
@@ -273,7 +284,7 @@ export function traduzir(t: TransacaoPluggy, conta: ContaPluggy, corte: string):
     valor,
     tipo,
     movimento,
-    estabelecimento: normalizarEstabelecimento(nome),
+    estabelecimento: normalizarEstabelecimento(semPrefixo(nome)),
     descricao,
     dia,
     data,

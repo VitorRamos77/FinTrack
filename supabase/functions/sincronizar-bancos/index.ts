@@ -69,6 +69,12 @@ Deno.serve(async (req) => {
   const { data: conexoes, error } = await q
   if (error) return json({ erro: 'Falha ao ler as conexões' }, 500)
 
+  // As categorias nascem no primeiro uso do app; o banco pode chegar antes.
+  for (const uid of new Set((conexoes ?? []).map((c) => c.user_id))) {
+    const { error: eC } = await admin.rpc('criar_categorias_padrao', { p_user: uid })
+    if (eC) return json({ erro: 'Falha ao preparar as categorias' }, 500)
+  }
+
   const resultados = []
   for (const cx of (conexoes ?? []) as Conexao[]) {
     // Trava: o app e o agendador não sincronizam a mesma conexão ao mesmo tempo.

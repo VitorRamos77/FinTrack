@@ -179,15 +179,15 @@ export async function sincronizarConexao(db: Cliente, pluggy: Pluggy, cx: Conexa
   const item = await pluggy.item(cx.item_id)
   const situacao = { status: item.status, consentimento_ate: item.consentExpiresAt ?? null }
   if (item.status === 'LOGIN_ERROR') {
-    const erro = 'A autorização venceu ou foi cancelada. Entre em meu.pluggy.ai e autorize o banco de novo.'
+    const erro = 'A autorização venceu ou foi cancelada. Entre em passport.pluggy.ai e autorize o banco de novo.'
     await db.from('conexoes_banco').update({ ...situacao, erro }).eq('id', cx.id)
-    await avisar(db, uid, `conexao:${cx.id}:${diaBR(agora).slice(0, 7)}`, 'Banco desconectado', `${NOMES[cx.instituicao ?? ''] ?? 'Um banco'} parou de enviar dados. Autorize de novo no Meu Pluggy.`)
+    await avisar(db, uid, `conexao:${cx.id}:${diaBR(agora).slice(0, 7)}`, 'Banco desconectado', `${NOMES[cx.instituicao ?? ''] ?? 'Um banco'} parou de enviar dados. Autorize de novo no Pluggy Passport.`)
     throw new Error(erro)
   }
   if (item.status === 'UPDATING' && !item.lastUpdatedAt) throw new Error('O Meu Pluggy ainda está lendo o banco pela primeira vez. Tente de novo em alguns minutos.')
 
   const externas = await pluggy.contas(cx.item_id)
-  if (externas.length === 0) throw new Error('O Meu Pluggy não devolveu nenhuma conta desta conexão. Confira se ela está liberada em "Acesso à API".')
+  if (externas.length === 0) throw new Error('O Meu Pluggy não devolveu nenhuma conta desta conexão. Confira se ela está liberada em "Acesso via API".')
   const instituicao = instituicaoDasContas(externas) ?? cx.instituicao
   const corteMs = Math.min(item.lastUpdatedAt ? Date.parse(item.lastUpdatedAt) : agora.getTime(), agora.getTime())
   const corte = new Date(corteMs).toISOString()
@@ -249,6 +249,14 @@ export async function sincronizarConexao(db: Cliente, pluggy: Pluggy, cx: Conexa
         : {}),
       ...(e.externo_ausente ? { externo_ausente: false, ignorada: !conta.monitorada } : {}),
       ...(e.conta_id ? {} : { conta_id: conta.id }),
+      // Carga completa: refaz nome, tipo e categoria que faltar. Categoria já escolhida não muda.
+      ...(cx.primeira_carga && e.origem === 'importacao'
+        ? {
+            tipo: b.tipo,
+            estabelecimento: b.estabelecimento,
+            ...(e.categoria_id ? {} : { categoria_id: categorizar(b, regras, categorias) ?? idCategoria(b.sugestao) }),
+          }
+        : {}),
     })
 
     await emLotes([...c.iguais, ...c.religar], 10, async ([b, e]) => {
@@ -314,7 +322,7 @@ export async function sincronizarConexao(db: Cliente, pluggy: Pluggy, cx: Conexa
     await db.from('avisos').update({ entregue_em: new Date().toISOString() }).eq('user_id', uid).eq('tipo', 'fora_do_padrao').gte('criado_em', inicio)
   }
   if (item.consentExpiresAt && Date.parse(item.consentExpiresAt) - agora.getTime() < 15 * 86400000) {
-    await avisar(db, uid, `consentimento:${cx.id}:${item.consentExpiresAt.slice(0, 10)}`, 'Autorização do banco vai vencer', `Renove o acesso ${NOMES[instituicao ?? ''] ? `do ${NOMES[instituicao ?? '']} ` : ''}em meu.pluggy.ai para os dados continuarem chegando.`)
+    await avisar(db, uid, `consentimento:${cx.id}:${item.consentExpiresAt.slice(0, 10)}`, 'Autorização do banco vai vencer', `Renove o acesso ${NOMES[instituicao ?? ''] ? `do ${NOMES[instituicao ?? '']} ` : ''}em passport.pluggy.ai para os dados continuarem chegando.`)
   }
   const { error } = await db
     .from('conexoes_banco')
