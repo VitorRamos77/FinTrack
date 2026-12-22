@@ -6,6 +6,8 @@ import { brlCurto, dataISO, mesCurto, num, useCores } from './util'
 import { Icone, tintaSobre } from '../visual/Icone'
 import { Porquinho } from '../visual/Porquinho'
 import { Roda, type Fatia } from '../visual/Roda'
+import { Conferir } from '../fase6/Conferir'
+import { Fechamento } from '../fase6/Fechamento'
 import './fase4.css'
 
 type Valor = number | string
@@ -62,6 +64,10 @@ export function Inicio() {
 
   const temHistorico = resumo?.evolucao.some((m) => num(m.gastos) !== 0 || num(m.receitas) !== 0) ?? false
 
+  // Na primeira semana do mês, atalho para o mês que acabou de fechar.
+  const mesPassado = resumo?.evolucao.at(-2)
+  const mostrarFechamento = deslocamento === 0 && new Date().getDate() <= 7 && num(mesPassado?.gastos) > 0
+
   const mes = nomeDoMes(inicio)
   return (
     <>
@@ -84,6 +90,12 @@ export function Inicio() {
       {resumo && (
         <>
           <FalaDoPorquinho r={resumo} mes={mes} atual={deslocamento === 0} temHistorico={temHistorico} />
+          {mostrarFechamento && (
+            <button className="ghost largo" onClick={() => setDeslocamento(-1)}>
+              Ver o fechamento de {nomeDoMes(limitesDoMes(new Date(), -1).inicio)}
+            </button>
+          )}
+          {deslocamento === 0 ? <Conferir /> : <Fechamento key={`fechamento-${resumo.mes}`} mes={resumo.mes} />}
           <Gastos key={resumo.mes} r={resumo} icones={icones} />
           {resumo.fora_do_padrao.length > 0 && <Fora itens={resumo.fora_do_padrao} />}
           {resumo.top_estabelecimentos.length > 0 && <TopLugares itens={resumo.top_estabelecimentos} />}

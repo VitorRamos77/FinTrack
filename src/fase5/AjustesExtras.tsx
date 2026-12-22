@@ -139,8 +139,14 @@ function AvisosNoCelular({ status, aoMudar }: { status: StatusCaptura | null; ao
 }
 
 // ---------- (c) resumos ----------
-type Prefs = { resumo_diario: boolean; resumo_diario_hora: number; resumo_semanal: boolean }
-const PADRAO: Prefs = { resumo_diario: true, resumo_diario_hora: 21, resumo_semanal: true }
+type Prefs = {
+  resumo_diario: boolean
+  resumo_diario_hora: number
+  resumo_semanal: boolean
+  resumo_mensal: boolean
+  alerta_cobrancas: boolean
+}
+const PADRAO: Prefs = { resumo_diario: true, resumo_diario_hora: 21, resumo_semanal: true, resumo_mensal: true, alerta_cobrancas: true }
 
 function Resumos() {
   const [prefs, setPrefs] = useState<Prefs | null>(null)
@@ -150,7 +156,7 @@ function Resumos() {
   useEffect(() => {
     supabase!
       .from('preferencias')
-      .select('resumo_diario, resumo_diario_hora, resumo_semanal')
+      .select('resumo_diario, resumo_diario_hora, resumo_semanal, resumo_mensal, alerta_cobrancas')
       .maybeSingle()
       .then(({ data, error }) => {
         if (error) setErro('Não foi possível carregar as preferências.')
@@ -174,7 +180,7 @@ function Resumos() {
 
   return (
     <div className="f5-bloco stack">
-      <h3>Resumo diário e semanal</h3>
+      <h3>Resumos e avisos</h3>
       {!prefs ? (
         <p className="muted small">Carregando…</p>
       ) : (
@@ -210,9 +216,25 @@ function Resumos() {
             />
             Resumo da semana (domingo às 20h)
           </label>
+          <label className="f5-opcao">
+            <input
+              type="checkbox"
+              checked={prefs.resumo_mensal}
+              onChange={(e) => salvar({ ...prefs, resumo_mensal: e.target.checked })}
+            />
+            Fechamento do mês (dia 1º às 9h)
+          </label>
+          <label className="f5-opcao">
+            <input
+              type="checkbox"
+              checked={prefs.alerta_cobrancas}
+              onChange={(e) => salvar({ ...prefs, alerta_cobrancas: e.target.checked })}
+            />
+            Cobrança repetida, assinatura nova ou aumento de preço
+          </label>
           <p className="muted small">
             Chegam como aviso no celular: total do dia com a maior compra e o acumulado do mês; no domingo, a semana
-            comparada com a anterior e as 3 categorias com mais gastos.
+            comparada com a anterior e as 3 categorias com mais gastos; no dia 1º, o mês comparado com o anterior.
           </p>
         </>
       )}

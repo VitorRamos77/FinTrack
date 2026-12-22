@@ -5,9 +5,10 @@ import { normalizar, type Resumo } from './util'
 import { PrevisaoCard } from './PrevisaoCard'
 import { Orcamentos } from './Orcamentos'
 import { ContasFixas } from './ContasFixas'
+import { Compromissos } from '../fase6/Compromissos'
 import './fase3.css'
 
-/** Aba Controle: previsão do fim do mês, orçamento por categoria e contas fixas. */
+/** Aba Controle: previsão do fim do mês, orçamento por categoria, contas fixas, assinaturas e parcelas. */
 export function Controle() {
   const [resumo, setResumo] = useState<Resumo | null>(null)
   const [categorias, setCategorias] = useState<Categoria[]>([])
@@ -53,6 +54,7 @@ export function Controle() {
       <PrevisaoCard resumo={resumo} />
       <Orcamentos resumo={resumo} aoMudar={carregar} />
       <ContasFixas resumo={resumo} categorias={categorias} contas={contas} aoMudar={carregar} />
+      <Compromissos />
     </>
   )
 }

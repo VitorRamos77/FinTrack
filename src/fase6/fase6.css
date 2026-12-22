@@ -1,0 +1,18 @@
+/* Assinaturas, parcelas, cobrança repetida e fechamento do mês. */
+.f6-total { margin: 0 0 14px; }
+.f6-total strong { font-size: 1.6rem; }
+.f6-lista { list-style: none; margin: 0; padding: 0; }
+.f6-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--border); }
+.f6-lista li:first-child { border-top: 0; padding-top: 0; }
+.f6-lista li > b { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.f6-lista li > .muted:last-child { grid-column: 1 / -1; }
+.f6-lista button.link { margin: 0; justify-self: end; }
+.f6-nome { font-weight: 700; overflow-wrap: anywhere; }
+.f6-aumento { display: block; color: var(--danger); font-weight: 700; }
+.f6-mais { color: var(--danger); }
+.f6-menos { color: var(--accent); }
+.f6-meses { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+.f6-meses li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 6.6rem; gap: 10px; align-items: center; }
+.f6-meses b { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.f6-trilho { height: 14px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+.f6-trilho > span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--marca); }
