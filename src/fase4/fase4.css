@@ -1,16 +1,7 @@
 /* Fase 4 — Início e Patrimônio. Classes com prefixo f4- para não colidir. */
-.f4-mes { gap: 8px; }
-.f4-mes h2 { margin: 0; text-transform: capitalize; text-align: center; flex: 1; }
-.f4-mes button { padding: 6px 12px; min-width: 44px; }
 
-.f4-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.f4-numero { background: var(--bg); border-radius: 12px; padding: 10px; min-width: 0; }
-.f4-numero .small { display: block; }
-.f4-numero strong { display: block; font-size: 1.05rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-@media (max-width: 380px) { .f4-numero strong { font-size: 0.95rem; } }
 .f4-pos { color: var(--accent); }
 .f4-neg { color: var(--danger); }
-.f4-comparacao { margin: 10px 0 0; font-size: 0.9rem; }
 
 .f4-grafico { width: 100%; }
 .f4-grafico .recharts-surface:focus,

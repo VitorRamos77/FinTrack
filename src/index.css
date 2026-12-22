@@ -1,28 +1,18 @@
 :root {
-  color-scheme: light dark;
-  --bg: #f6f7f9;
-  --fg: #16181d;
-  --muted: #6b7280;
+  color-scheme: light;
+  --bg: #e9e7e4;
+  --fg: #161616;
+  --muted: #5b5854;
   --card: #ffffff;
-  --border: #e3e5e9;
-  --accent: #1f7a5c;
-  --danger: #b42318;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
+  --border: #dcd8d3;
+  --accent: #0b7a4b;
+  --marca: #ff5a36;
+  --danger: #c2281b;
+  font-family: 'Familjen Grotesk Variable', system-ui, sans-serif;
+  font-weight: 500;
+  line-height: 1.45;
   background: var(--bg);
   color: var(--fg);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115;
-    --fg: #e8eaee;
-    --muted: #9aa1ad;
-    --card: #181b21;
-    --border: #2a2e36;
-    --accent: #3bb58a;
-    --danger: #f97066;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -35,8 +25,7 @@ code { font-size: 0.9em; }
   margin: 10vh auto 0;
   padding: 24px;
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 24px;
 }
 .center { text-align: center; margin-top: 30vh; }
 .muted { color: var(--muted); }
@@ -59,7 +48,7 @@ button {
   padding: 10px 14px;
   border-radius: 10px;
   border: 0;
-  background: var(--accent);
+  background: var(--fg);
   color: #fff;
   cursor: pointer;
 }
@@ -69,7 +58,7 @@ button.ghost { background: transparent; color: var(--muted); border: 1px solid v
 button.link { background: none; color: var(--muted); padding: 0; margin-top: 16px; text-decoration: underline; font-size: 0.9rem; }
 h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
 h3 { font-size: 1rem; margin: 1rem 0 0.25rem; }
-a { color: var(--accent); }
+a { color: inherit; font-weight: 700; }
 .small { font-size: 0.8rem; }
 .pagina { max-width: 640px; margin: 0 auto; padding-top: 16px; display: grid; gap: 16px; }
 .pagina .card { margin: 0; max-width: none; }
@@ -87,17 +76,3 @@ button.link.inline { margin: 0 0 0 8px; font-size: 0.8rem; }
 .notifs button.link.inline { margin: 4px 0 0; }
 details summary { cursor: pointer; margin-top: 12px; }
 
-/* Navegação por abas: barra fixa embaixo no celular, no topo da página no computador. */
-.pagina { padding-bottom: 80px; }
-.abas {
-  position: fixed; left: 0; right: 0; bottom: 0;
-  display: flex; overflow-x: auto; gap: 4px;
-  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-  background: var(--card); border-top: 1px solid var(--border);
-}
-.abas button { flex: 1 0 auto; background: transparent; color: var(--muted); padding: 8px 10px; font-size: 0.85rem; }
-.abas button.ativa { background: var(--bg); color: var(--accent); font-weight: 600; }
-@media (min-width: 900px) {
-  .abas { justify-content: center; }
-  .abas button { flex: 0 0 auto; }
-}

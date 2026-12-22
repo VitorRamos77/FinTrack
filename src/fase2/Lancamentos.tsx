@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Porquinho } from '../visual/Porquinho'
 import { supabase } from '../lib/supabase'
 import { brl, limitesDoMes, nomeDoMes } from '../lib/formato'
 import type { Categoria, RegraCategoria } from '../lib/tipos'
@@ -178,7 +179,8 @@ export function Lancamentos() {
       {aviso && <p className="notice">{aviso}</p>}
       {itens === null && !erro && <p className="muted">Carregando…</p>}
       {itens !== null && filtrados.length === 0 && (
-        <p className="muted">
+        <p className="muted vazio">
+          {itens.length === 0 && <Porquinho humor="dormindo" tamanho={110} enfeite />}
           {itens.length === 0
             ? 'Nenhum lançamento neste mês. As compras avisadas pelo banco aparecem aqui sozinhas.'
             : 'Nada com esses filtros.'}

@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { supabase } from '../lib/supabase'
 import { brl, dataCurta, limitesDoMes, nomeDoMes } from '../lib/formato'
-import { brlCurto, dataISO, mesCurto, num, useCores, useEstreito } from './util'
+import { brlCurto, dataISO, mesCurto, num, useCores } from './util'
+import { Icone, tintaSobre } from '../visual/Icone'
+import { Porquinho, type Humor } from '../visual/Porquinho'
+import { Roda, type Fatia } from '../visual/Roda'
 import './fase4.css'
 
 type Valor = number | string
@@ -30,7 +33,15 @@ export function Inicio() {
   const [resumo, setResumo] = useState<Resumo | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [carregando, setCarregando] = useState(true)
+  const [icones, setIcones] = useState<Record<string, string | null>>({})
   const { inicio } = limitesDoMes(new Date(), deslocamento)
+
+  useEffect(() => {
+    supabase!
+      .from('categorias')
+      .select('id, icone')
+      .then(({ data }) => setIcones(Object.fromEntries((data ?? []).map((c) => [c.id, c.icone]))))
+  }, [])
 
   useEffect(() => {
     let ativo = true
@@ -51,75 +62,164 @@ export function Inicio() {
 
   const temHistorico = resumo?.evolucao.some((m) => num(m.gastos) !== 0 || num(m.receitas) !== 0) ?? false
 
+  const mes = nomeDoMes(inicio)
   return (
     <>
-      <section className="card">
-        <div className="row f4-mes">
-          <button className="ghost" aria-label="Mês anterior" onClick={() => setDeslocamento((d) => d - 1)}>
-            ‹
-          </button>
-          <h2>{nomeDoMes(inicio)}</h2>
-          <button
-            className="ghost"
-            aria-label="Próximo mês"
-            disabled={deslocamento >= 0}
-            onClick={() => setDeslocamento((d) => Math.min(0, d + 1))}
-          >
-            ›
-          </button>
-        </div>
-        {erro && <p className="error">{erro}</p>}
-        {!erro && carregando && !resumo && <p className="muted">Carregando…</p>}
-        {resumo && <Numeros r={resumo} />}
-        {resumo && resumo.qtd === 0 && (
-          <p className="muted f4-comparacao">
-            {temHistorico
-              ? `Nenhum lançamento em ${nomeDoMes(inicio)}.`
-              : 'Os gastos aparecem aqui assim que as notificações do banco chegarem.'}
-          </p>
-        )}
+      <section className="mes largo">
+        <button className="redondo" aria-label="Mês anterior" onClick={() => setDeslocamento((d) => d - 1)}>
+          ‹
+        </button>
+        <h2>{mes}</h2>
+        <button
+          className="redondo"
+          aria-label="Próximo mês"
+          disabled={deslocamento >= 0}
+          onClick={() => setDeslocamento((d) => Math.min(0, d + 1))}
+        >
+          ›
+        </button>
       </section>
-
-      {resumo && resumo.fora_do_padrao.length > 0 && <Fora itens={resumo.fora_do_padrao} />}
-      {resumo && resumo.por_categoria.length > 0 && <PorCategoria itens={resumo.por_categoria} />}
-      {resumo && resumo.top_estabelecimentos.length > 0 && <TopLugares itens={resumo.top_estabelecimentos} />}
-      {resumo && temHistorico && <Evolucao itens={resumo.evolucao} />}
+      {erro && <section className="card error largo">{erro}</section>}
+      {!erro && !resumo && <section className="card muted largo">{carregando ? 'Carregando…' : 'Sem dados.'}</section>}
+      {resumo && (
+        <>
+          <FalaDoPorquinho r={resumo} mes={mes} atual={deslocamento === 0} temHistorico={temHistorico} />
+          <Gastos key={resumo.mes} r={resumo} icones={icones} />
+          {resumo.fora_do_padrao.length > 0 && <Fora itens={resumo.fora_do_padrao} />}
+          {resumo.top_estabelecimentos.length > 0 && <TopLugares itens={resumo.top_estabelecimentos} />}
+          {temHistorico && <Evolucao itens={resumo.evolucao} />}
+        </>
+      )}
     </>
   )
 }
 
-function Numeros({ r }: { r: Resumo }) {
-  const gastos = num(r.gastos)
+/** Diferença dos gastos para a média, em %; null sem base de comparação. */
+function contraMedia(r: Resumo) {
+  const media = num(r.media_3m)
+  return media > 0 && r.qtd > 0 ? Math.round(((num(r.gastos) - media) / media) * 100) : null
+}
+
+function FalaDoPorquinho({ r, mes, atual, temHistorico }: { r: Resumo; mes: string; atual: boolean; temHistorico: boolean }) {
   const saldo = num(r.saldo)
-  const media = r.media_3m == null ? null : num(r.media_3m)
-  let comparacao: string | null = null
-  if (media != null && media > 0 && r.qtd > 0) {
-    const pct = Math.round(((gastos - media) / media) * 100)
-    const base = r.meses_media >= 3 ? 'dos 3 meses anteriores' : r.meses_media === 1 ? 'do mês anterior com dados' : `dos ${r.meses_media} meses anteriores com dados`
-    comparacao =
-      pct === 0
-        ? `Gastos iguais à média ${base} (${brl(media)}).`
-        : `Gastos ${Math.abs(pct)}% ${pct > 0 ? 'acima' : 'abaixo'} da média ${base} (${brl(media)}).`
+  const receitas = num(r.receitas)
+  const pct = contraMedia(r)
+  let humor: Humor = 'normal'
+  let titulo = `Você gastou ${brl(r.gastos)}${atual ? ' até agora' : ''}.`
+  let texto = 'Toque em uma fatia da roda para ver a categoria.'
+  if (r.qtd === 0) {
+    humor = 'dormindo'
+    titulo = temHistorico ? `Nada em ${mes}.` : 'Zzz… ainda não vi nenhum gasto.'
+    texto = temHistorico ? 'Nenhum lançamento neste mês.' : 'Conecte seus bancos em Ajustes que eu acordo.'
+  } else if (receitas > 0 && saldo < 0) {
+    humor = 'preocupado'
+    titulo = `Saíram ${brl(-saldo)} a mais do que entrou.`
+    texto = atual ? 'Vamos segurar um pouco até o fim do mês?' : 'Esse mês fechou no vermelho.'
+  } else if (pct != null && pct > 10) {
+    humor = 'preocupado'
+    titulo = `Gastos ${pct}% acima da sua média.`
+    texto = 'Veja na roda qual categoria pesou mais.'
+  } else if (saldo > 0) {
+    humor = 'feliz'
+    titulo = `${atual ? 'Estão sobrando' : 'Sobraram'} ${brl(saldo)}!`
+    texto = pct != null && pct < 0 ? `E você gastou ${-pct}% menos que a sua média.` : 'Oba, moedinha no cofre.'
   }
   return (
-    <>
-      <div className="f4-numeros">
-        <div className="f4-numero">
-          <span className="muted small">Gasto</span>
-          <strong>{brl(gastos)}</strong>
-        </div>
-        <div className="f4-numero">
-          <span className="muted small">Recebido</span>
-          <strong>{brl(r.receitas)}</strong>
-        </div>
-        <div className="f4-numero">
-          <span className="muted small">Saldo</span>
-          <strong className={saldo < 0 ? 'f4-neg' : 'f4-pos'}>{brl(saldo)}</strong>
-        </div>
+    <section className={`fala ${humor} largo`}>
+      <Porquinho humor={humor} tamanho={104} />
+      <div>
+        <strong>{titulo}</strong>
+        <p>{texto}</p>
       </div>
-      {comparacao && (
-        <p className={'f4-comparacao ' + (media != null && gastos > media ? 'f4-neg' : 'muted')}>{comparacao}</p>
+    </section>
+  )
+}
+
+const MAX_FATIAS = 7
+
+function Gastos({ r, icones }: { r: Resumo; icones: Record<string, string | null> }) {
+  const [sel, setSel] = useState<string | null>(null)
+  const [todas, setTodas] = useState(false)
+  const saldo = num(r.saldo)
+  const itens: Fatia[] = r.por_categoria
+    .map((c) => ({ id: c.categoria_id ?? 'sem', nome: c.nome, cor: c.cor, total: num(c.total), icone: c.categoria_id ? icones[c.categoria_id] : null }))
+    .filter((c) => c.total > 0)
+  const total = itens.reduce((s, c) => s + c.total, 0)
+  // Muitas categorias: as menores viram uma fatia só, "Outras".
+  const agrupa = itens.length > MAX_FATIAS
+  const maiores = agrupa ? itens.slice(0, MAX_FATIAS - 1) : itens
+  const resto = agrupa ? itens.slice(MAX_FATIAS - 1) : []
+  const outras: Fatia = { id: 'outras', nome: `Outras (${resto.length})`, cor: '#a39e97', icone: 'dots', total: resto.reduce((s, c) => s + c.total, 0) }
+  const fatias = agrupa ? [...maiores, outras] : maiores
+  const blocos = todas ? itens : fatias
+  const escolhida = [...fatias, ...resto].find((c) => c.id === sel)
+  const naRoda = resto.some((c) => c.id === sel) ? 'outras' : sel
+  const escolher = (id: string) => setSel((s) => (s === id ? null : id))
+  const parte = (v: number) => `${total ? Math.round((v / total) * 100) : 0}%`
+
+  const pct = contraMedia(r)
+  const base = r.meses_media >= 3 ? 'dos 3 meses anteriores' : r.meses_media === 1 ? 'do mês anterior com dados' : `dos ${r.meses_media} meses anteriores com dados`
+  const comparacao =
+    pct == null
+      ? null
+      : pct === 0
+        ? `Igual à média ${base} (${brl(r.media_3m)}).`
+        : `${Math.abs(pct)}% ${pct > 0 ? 'acima' : 'abaixo'} da média ${base} (${brl(r.media_3m)}).`
+
+  return (
+    <>
+      {itens.length > 0 && (
+        <section className="roda-card">
+          <Roda fatias={fatias} sel={naRoda} aoEscolher={escolher} />
+          <div className="roda-total" aria-live="polite">
+            <span>
+              {escolhida ? escolhida.nome : 'Gasto no mês'}
+              {escolhida && <small>{parte(escolhida.total)} do total</small>}
+            </span>
+            <strong>{brl(escolhida ? escolhida.total : r.gastos)}</strong>
+          </div>
+          {comparacao && <p>{comparacao}</p>}
+        </section>
       )}
+      <div className="blocos-lado">
+        <div className="par">
+          <div className="bloco-num">
+            <span>Recebido</span>
+            <strong>{brl(r.receitas)}</strong>
+          </div>
+          <div className={'bloco-num ' + (saldo < 0 ? 'falta' : saldo > 0 ? 'sobra' : '')}>
+            <span>{saldo < 0 ? 'Faltou' : 'Sobrou'}</span>
+            <strong>{brl(Math.abs(saldo))}</strong>
+          </div>
+        </div>
+        {itens.length > 0 && (
+          <div className="blocos">
+            {blocos.map((c) => (
+              <button
+                key={c.id}
+                className="bloco"
+                aria-pressed={sel === c.id}
+                style={{ background: c.cor, color: tintaSobre(c.cor) }}
+                onClick={() => escolher(c.id)}
+              >
+                <span className="bloco-topo">
+                  <Icone nome={c.icone} tamanho={24} />
+                  <b>{parte(c.total)}</b>
+                </span>
+                <span>
+                  <span className="bloco-nome">{c.nome}</span>
+                  <b>{brl(c.total)}</b>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+        {agrupa && (
+          <button className="ghost" onClick={() => setTodas(!todas)}>
+            {todas ? 'Mostrar só as maiores' : `Ver todas as ${itens.length} categorias`}
+          </button>
+        )}
+      </div>
     </>
   )
 }
@@ -134,58 +234,6 @@ function Fora({ itens }: { itens: ForaDoPadrao[] }) {
           {i.tipo === 'compra' && <div className="muted small">{dataCurta(i.data)}</div>}
         </div>
       ))}
-    </section>
-  )
-}
-
-function PorCategoria({ itens }: { itens: Resumo['por_categoria'] }) {
-  const cores = useCores()
-  const estreito = useEstreito()
-  const dados = itens.map((i) => ({ nome: i.nome, total: num(i.total), cor: i.cor }))
-  const total = dados.reduce((s, d) => s + d.total, 0)
-  return (
-    <section className="card">
-      <h2>Gastos por categoria</h2>
-      <div className="f4-grafico" style={{ height: dados.length * 34 + 16 }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={dados} layout="vertical" margin={{ top: 0, right: 8, bottom: 0, left: 0 }} barCategoryGap={6}>
-            <XAxis type="number" hide />
-            <YAxis
-              type="category"
-              dataKey="nome"
-              width={estreito ? 96 : 140}
-              tick={{ fill: cores.fg, fontSize: 12 }}
-              tickLine={false}
-              axisLine={false}
-              interval={0}
-            />
-            <Tooltip
-              cursor={{ fill: cores.border, opacity: 0.4 }}
-              contentStyle={{ background: cores.card, border: `1px solid ${cores.border}`, borderRadius: 8 }}
-              labelStyle={{ color: cores.fg }}
-              formatter={(v) => [`${brl(Number(v))} (${total ? Math.round((Number(v) / total) * 100) : 0}%)`, 'Gasto']}
-            />
-            <Bar dataKey="total" radius={[0, 4, 4, 0]} isAnimationActive={false}>
-              {dados.map((d) => (
-                <Cell key={d.nome} fill={d.cor} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-      <ul className="lista f4-lista small">
-        {dados.map((d) => (
-          <li key={d.nome}>
-            <span className="f4-nome">
-              <span className="f4-ponto" style={{ background: d.cor }} />
-              {d.nome}
-            </span>
-            <span className="f4-valor">
-              {brl(d.total)} <span className="muted">· {total ? Math.round((d.total / total) * 100) : 0}%</span>
-            </span>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }
@@ -234,14 +282,14 @@ function Evolucao({ itens }: { itens: Resumo['evolucao'] }) {
               labelStyle={{ color: cores.fg }}
               formatter={(v, nome) => [brl(Number(v)), String(nome)]}
             />
-            <Bar dataKey="Gastos" fill={cores.danger} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-            <Bar dataKey="Receitas" fill={cores.accent} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            <Bar dataKey="Gastos" fill="#ff5a36" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            <Bar dataKey="Receitas" fill="#161616" radius={[4, 4, 0, 0]} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>
       <div className="f4-legenda">
-        <span style={{ ['--cor' as string]: cores.danger }}>Gastos</span>
-        <span style={{ ['--cor' as string]: cores.accent }}>Receitas</span>
+        <span style={{ ['--cor' as string]: '#ff5a36' }}>Gastos</span>
+        <span style={{ ['--cor' as string]: '#161616' }}>Receitas</span>
       </div>
     </section>
   )

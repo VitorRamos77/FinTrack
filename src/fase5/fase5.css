@@ -8,7 +8,7 @@
   overflow-wrap: anywhere;
   max-width: 92%;
 }
-.f5-msg.voce { justify-self: end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.f5-msg.voce { justify-self: end; background: var(--fg); color: #fff; border-bottom-right-radius: 4px; }
 .f5-msg.ia { justify-self: start; background: var(--bg); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
 .f5-msg.erro { justify-self: start; border: 1px solid var(--danger); color: var(--danger); background: transparent; }
 .f5-msg.carregando { color: var(--muted); font-style: italic; }
@@ -30,7 +30,6 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
   padding: 24px; text-align: center; background: var(--bg);
 }
-.f5-bloqueio .f5-cadeado { font-size: 3rem; line-height: 1; }
 
 .f5-opcao { display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: 0.95rem; }
 .f5-opcao input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--accent); }

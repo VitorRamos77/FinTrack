@@ -13,6 +13,8 @@ import { Perguntar } from './fase5/Perguntar'
 import { AjustesExtras } from './fase5/AjustesExtras'
 import { Bloqueio } from './fase5/Bloqueio'
 import { Bancos } from './bancos/Bancos'
+import { Porquinho } from './visual/Porquinho'
+import { Icone } from './visual/Icone'
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -89,7 +91,8 @@ function Login() {
   }
 
   return (
-    <main className="card">
+    <main className="card entrada">
+      <Porquinho humor="feliz" tamanho={150} enfeite />
       <h1>FinTrack</h1>
       <p className="muted">
         {mode === 'entrar'
@@ -143,13 +146,13 @@ function Login() {
 
 type Aba = 'inicio' | 'lancamentos' | 'controle' | 'patrimonio' | 'perguntar' | 'ajustes'
 
-const ABAS: { id: Aba; nome: string }[] = [
-  { id: 'inicio', nome: 'Início' },
-  { id: 'lancamentos', nome: 'Lançamentos' },
-  { id: 'controle', nome: 'Controle' },
-  { id: 'patrimonio', nome: 'Patrimônio' },
-  { id: 'perguntar', nome: 'Perguntar' },
-  { id: 'ajustes', nome: 'Ajustes' },
+const ABAS: { id: Aba; nome: string; icone: string }[] = [
+  { id: 'inicio', nome: 'Início', icone: 'home' },
+  { id: 'lancamentos', nome: 'Lançamentos', icone: 'lista' },
+  { id: 'controle', nome: 'Controle', icone: 'alvo' },
+  { id: 'patrimonio', nome: 'Patrimônio', icone: 'cofre' },
+  { id: 'perguntar', nome: 'Perguntar', icone: 'fala' },
+  { id: 'ajustes', nome: 'Ajustes', icone: 'ajustes' },
 ]
 
 function abaInicial(): Aba {
@@ -179,16 +182,14 @@ function Home({ session }: { session: Session }) {
 
   return (
     <Bloqueio>
-      <div className="pagina">
+      <div className={`pagina aba-${aba}`}>
         <header className="row topo">
-          <h1>FinTrack</h1>
-          <button
-            className="ghost"
-            onClick={() => {
-              if (confirm('Sair deste aparelho? Você vai precisar entrar de novo.')) supabase!.auth.signOut()
-            }}
-          >
-            Sair
+          <h1 className="marca">
+            <Porquinho tamanho={40} enfeite />
+            FinTrack
+          </h1>
+          <button className="redondo" aria-label="Ajustes" aria-current={aba === 'ajustes' ? 'page' : undefined} onClick={() => ir('ajustes')}>
+            <Icone nome="ajustes" />
           </button>
         </header>
 
@@ -204,6 +205,17 @@ function Home({ session }: { session: Session }) {
             <AjustesCategorizacao />
             <AjustesExtras />
             <Notificacoes />
+            <section className="card row">
+              <span className="muted">Conta aberta neste aparelho</span>
+              <button
+                className="ghost"
+                onClick={() => {
+                  if (confirm('Sair deste aparelho? Você vai precisar entrar de novo.')) supabase!.auth.signOut()
+                }}
+              >
+                Sair
+              </button>
+            </section>
           </>
         )}
 
@@ -212,9 +224,14 @@ function Home({ session }: { session: Session }) {
         </p>
       </div>
       <nav className="abas" aria-label="Seções">
+        <span className="marca">
+          <Porquinho tamanho={44} enfeite />
+          FinTrack
+        </span>
         {ABAS.map((a) => (
-          <button key={a.id} className={a.id === aba ? 'ativa' : ''} onClick={() => ir(a.id)}>
-            {a.nome}
+          <button key={a.id} className={`${a.id === aba ? 'ativa' : ''} item-${a.id}`} aria-current={a.id === aba ? 'page' : undefined} onClick={() => ir(a.id)}>
+            <Icone nome={a.icone} />
+            <span>{a.nome}</span>
           </button>
         ))}
       </nav>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
+import { Porquinho } from '../visual/Porquinho'
 import './fase5.css'
 
 type Mensagem = { papel: 'usuario' | 'assistente' | 'erro'; texto: string }
@@ -95,6 +96,7 @@ export function Perguntar() {
           </button>
         )}
       </div>
+      {conversa.length === 0 && <Porquinho tamanho={120} enfeite />}
       <p className="muted small" style={{ margin: 0 }}>
         Pergunte sobre seus gastos em português. A IA consulta seus lançamentos (só leitura) e responde.
       </p>

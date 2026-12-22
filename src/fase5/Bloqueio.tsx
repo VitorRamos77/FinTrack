@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Porquinho } from '../visual/Porquinho'
 import { FinTrack, isNative, temPluginNativo } from '../lib/native'
 import { bloqueioLigado, EVENTO_BLOQUEIO } from './preferenciasLocais'
 import './fase5.css'
@@ -104,9 +105,7 @@ export function Bloqueio({ children }: { children: ReactNode }) {
       </div>
       {coberto && (
         <div className="f5-bloqueio" role="dialog" aria-modal="true" aria-label="FinTrack bloqueado">
-          <div className="f5-cadeado" aria-hidden="true">
-            🔒
-          </div>
+          <Porquinho humor="dormindo" tamanho={150} enfeite />
           <h1>FinTrack bloqueado</h1>
           <p className="muted">Use a digital (ou o bloqueio de tela) para abrir.</p>
           {erro && <p className="error">{erro}</p>}

@@ -1,4 +1,4 @@
-import { Capacitor, registerPlugin } from '@capacitor/core'
+import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core'
 
 export type StatusCaptura = {
   permissao: boolean
@@ -39,6 +39,11 @@ export const isNative = Capacitor.isNativePlatform()
 
 /** false quando o APK instalado é anterior à Fase 1 (sem o leitor de notificações). */
 export const temPluginNativo = isNative && Capacitor.isPluginAvailable('FinTrack')
+
+/** O visual é sempre claro: relógio e bateria em preto, mesmo com o celular no modo escuro. */
+export function barrasDoSistemaClaras() {
+  if (isNative && Capacitor.isPluginAvailable('SystemBars')) SystemBars.setStyle({ style: SystemBarsStyle.Light }).catch(() => {})
+}
 
 export const APK_URL = 'https://github.com/VitorRamos77/FinTrack/releases/download/android-latest/FinTrack.apk'
 

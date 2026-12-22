@@ -46,26 +46,17 @@ function lerCores(): Cores {
   const s = getComputedStyle(document.documentElement)
   const v = (n: string, padrao: string) => s.getPropertyValue(n).trim() || padrao
   return {
-    accent: v('--accent', '#1f7a5c'),
-    danger: v('--danger', '#b42318'),
-    muted: v('--muted', '#6b7280'),
-    border: v('--border', '#e3e5e9'),
-    fg: v('--fg', '#16181d'),
+    accent: v('--accent', '#0b7a4b'),
+    danger: v('--danger', '#c2281b'),
+    muted: v('--muted', '#5b5854'),
+    border: v('--border', '#dcd8d3'),
+    fg: v('--fg', '#161616'),
     card: v('--card', '#ffffff'),
   }
 }
 
-/** Cores do tema (claro/escuro) para os gráficos, que não leem variáveis CSS. */
-export function useCores() {
-  const [cores, setCores] = useState(lerCores)
-  useEffect(() => {
-    const mq = matchMedia('(prefers-color-scheme: dark)')
-    const mudar = () => setCores(lerCores())
-    mq.addEventListener('change', mudar)
-    return () => mq.removeEventListener('change', mudar)
-  }, [])
-  return cores
-}
+/** Cores do tema para os gráficos, que não leem variáveis CSS. */
+export const useCores = () => useState(lerCores)[0]
 
 /** true em telas estreitas (celular). */
 export function useEstreito(limite = 520) {
