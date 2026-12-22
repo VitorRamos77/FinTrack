@@ -20,7 +20,7 @@ input, select, textarea { max-width: 100%; }
 .entrada form { text-align: left; }
 .entrada h1 { font-size: 2.2rem; }
 .vazio { text-align: center; }
-.porquinho { display: block; flex: none; }
+.porquinho { display: block; flex: none; overflow: visible; }
 .entrada .porquinho, .vazio .porquinho, .card > .porquinho { margin: 0 auto 8px; }
 
 /* Menu: barra embaixo no celular, coluna à esquerda no computador. */
@@ -59,7 +59,7 @@ input, select, textarea { max-width: 100%; }
 .bloco-nome { display: block; font-size: .875rem; line-height: 1.15; overflow-wrap: anywhere; }
 
 @media (min-width: 900px) {
-  body { padding-left: 236px; }
+  body:has(.abas) { padding-left: 236px; }
   .pagina { padding: 28px 12px 40px; gap: 14px; }
   .topo { display: none; }
   .abas { right: auto; top: 0; width: 220px; flex-direction: column; justify-content: flex-start; gap: 6px; padding: 28px 14px; }
