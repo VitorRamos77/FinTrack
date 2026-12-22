@@ -242,7 +242,8 @@ function Item({ t, cat, conta, onClick }: { t: TransacaoF2; cat?: Categoria; con
           </span>
         )}
         {t.origem === 'manual' && <span>manual</span>}
-        {t.ignorada && <span>{t.duplicada_de ? 'repetido (outra notificação)' : 'ignorado'}</span>}
+        {t.externo_id && !t.externo_ausente && <span>✓ banco</span>}
+        {t.ignorada && <span>{t.duplicada_de ? 'repetido (outra notificação)' : t.externo_ausente ? 'cancelado no banco' : 'ignorado'}</span>}
         <span>{new Date(t.data).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
       </span>
     </li>
@@ -318,6 +319,17 @@ function Editor({
   }
 
   async function apagar() {
+    // Lançamento do banco voltaria na próxima sincronização: em vez de apagar, sai dos totais.
+    if (t.externo_id) {
+      if (!confirm('Este lançamento vem do banco e voltaria se fosse apagado. Tirar dos totais (ignorar)?')) return
+      setOcupado(true)
+      const { error } = await supabase!.from('transacoes').update({ ignorada: true }).eq('id', t.id)
+      if (error) {
+        setErro(error.message)
+        setOcupado(false)
+      } else onFechar('Lançamento fora dos totais.')
+      return
+    }
     if (!confirm(`Apagar "${t.estabelecimento || t.descricao || 'lançamento'}" de ${brlAbs(t.valor)}? Não dá para desfazer.`)) return
     setOcupado(true)
     const { error } = await supabase!.from('transacoes').delete().eq('id', t.id)
@@ -385,7 +397,7 @@ function Editor({
           Cancelar
         </button>
         <button type="button" className="f2-perigo" onClick={apagar} disabled={ocupado}>
-          Apagar
+          {t.externo_id ? 'Tirar dos totais' : 'Apagar'}
         </button>
       </div>
     </form>

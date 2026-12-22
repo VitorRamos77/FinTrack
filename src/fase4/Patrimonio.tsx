@@ -19,7 +19,7 @@ type PontoEvolucao = { mes: string; ativos: Valor; dividas: Valor; liquido: Valo
 const GRUPOS: { titulo: string; tipos: Conta['tipo'][]; vazio: string }[] = [
   { titulo: 'Contas e dinheiro', tipos: ['corrente', 'dinheiro', 'outro'], vazio: 'Nenhuma conta ainda.' },
   { titulo: 'Investimentos', tipos: ['investimento'], vazio: 'Nenhum investimento cadastrado.' },
-  { titulo: 'Cartões — fatura aberta', tipos: ['cartao'], vazio: 'Nenhum cartão acompanhado.' },
+  { titulo: 'Cartões — a pagar', tipos: ['cartao'], vazio: 'Nenhum cartão acompanhado.' },
 ]
 
 export function Patrimonio() {
@@ -55,7 +55,7 @@ export function Patrimonio() {
           <>
             <p className={'f4-total ' + (num(dados.liquido) < 0 ? 'f4-neg' : '')}>{brl(dados.liquido)}</p>
             <p className="muted small" style={{ margin: 0 }}>
-              {brl(dados.ativos)} em contas e investimentos − {brl(dados.dividas)} em faturas abertas
+              {brl(dados.ativos)} em contas e investimentos − {brl(dados.dividas)} em cartões
             </p>
           </>
         )}
@@ -125,7 +125,9 @@ function LinhaConta({ conta, aoSalvar }: { conta: ContaPatrimonio; aoSalvar: () 
 
   let detalhe: string
   if (cartao) {
-    detalhe = `Compras desde ${dataCurta(inicioFatura(conta.dia_fechamento))}`
+    // Com foto do saldo dentro do ciclo, o valor parte dela (do banco: tudo que está a pagar, com parcelas futuras).
+    const foto = conta.ultimo_saldo && deISO(conta.ultimo_saldo.data) >= inicioFatura(conta.dia_fechamento) ? conta.ultimo_saldo : null
+    detalhe = foto ? `Valor de ${dataCurta(deISO(foto.data))} + compras depois` : `Compras desde ${dataCurta(inicioFatura(conta.dia_fechamento))}`
     if (conta.dia_vencimento) detalhe += ` · vence dia ${conta.dia_vencimento}`
   } else if (conta.ultimo_saldo) {
     detalhe = `Saldo informado em ${dataCurta(deISO(conta.ultimo_saldo.data))}`

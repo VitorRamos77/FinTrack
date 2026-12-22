@@ -36,6 +36,8 @@ export type Transacao = {
   ignorada: boolean
   conta_fixa_id: string | null // ligado a uma conta fixa (Fase 3)
   duplicada_de?: string | null // Fase 2: mesma compra vinda de outro app
+  externo_id?: string | null // confirmada pelo banco (Open Finance)
+  externo_ausente?: boolean // o banco deixou de informar
 }
 
 export type RegraCategoria = { id: string; padrao: string; categoria_id: string }

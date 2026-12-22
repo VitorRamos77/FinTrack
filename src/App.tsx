@@ -12,6 +12,7 @@ import { Patrimonio } from './fase4/Patrimonio'
 import { Perguntar } from './fase5/Perguntar'
 import { AjustesExtras } from './fase5/AjustesExtras'
 import { Bloqueio } from './fase5/Bloqueio'
+import { Bancos } from './bancos/Bancos'
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -198,6 +199,7 @@ function Home({ session }: { session: Session }) {
         {aba === 'perguntar' && <Perguntar />}
         {aba === 'ajustes' && (
           <>
+            <Bancos />
             <Captura />
             <AjustesCategorizacao />
             <AjustesExtras />

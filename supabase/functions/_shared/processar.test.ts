@@ -38,7 +38,7 @@ function bancoFalso(t: Tabelas) {
         executar() {
           const linhas = (t[tabela] ??= [])
           if (op === 'insert') {
-            if (tabela === 'transacoes' && linhas.some((x) => x.notificacao_id === dados!.notificacao_id))
+            if (tabela === 'transacoes' && linhas.some((x) => x.notificacao_id === dados!.notificacao_id && x.notificacao_id != null))
               return { data: null, error: { code: '23505', message: 'duplicada' } }
             const nova = { id: `${tabela}-${++seq}`, ...dados }
             linhas.push(nova)
@@ -159,4 +159,19 @@ test('reprocessar atualiza o lançamento existente sem trocar a categoria escolh
   assert.equal(r.lancamentos, 1)
   assert.equal(t.transacoes.length, 1)
   assert.equal(t.transacoes[0].categoria_id, 'cat1')
+})
+
+test('notificação atrasada se junta ao lançamento que o banco já trouxe', async () => {
+  const t = base()
+  t.contas.push({ id: 'c1', user_id: U, instituicao: 'inter', final_cartao: '1234', tipo: 'cartao', monitorada: true })
+  t.transacoes.push({ id: 'imp', user_id: U, conta_id: 'c1', origem: 'importacao', externo_id: 'p1', valor: -42.9, data: '2026-12-20T15:00:00.000Z', categoria_id: 'cat0' })
+  t.notificacoes_brutas.push(
+    notif('br.com.intermedium', 'Compra aprovada', 'Compra aprovada de R$ 42,90 em IFOOD no cartão final 1234', '2026-12-20T12:00:00.000Z'),
+    // Mesmo valor no dia seguinte é outra compra.
+    notif('br.com.intermedium', 'Compra aprovada', 'Compra aprovada de R$ 42,90 em IFOOD no cartão final 1234', '2026-12-21T12:00:00.000Z'),
+  )
+  await processarNotificacoes(bancoFalso(t), U)
+  assert.equal(t.transacoes.length, 2)
+  assert.ok(t.transacoes[0].notificacao_id)
+  assert.equal(t.transacoes[1].origem, 'notificacao')
 })

@@ -3,6 +3,7 @@
 // (JWT do usuário, RLS). Sempre filtra por user_id explicitamente.
 import { classificar, type Instituicao, type Lancamento } from './parser.ts'
 import { categorizar, type CategoriaNome, type Regra } from './categorizar.ts'
+import { diaBR } from './pluggy.ts'
 
 // Cliente do supabase-js (tipado de leve para não amarrar versão).
 // deno-lint-ignore no-explicit-any
@@ -134,10 +135,15 @@ export async function processarNotificacoes(
       // Reprocessando uma notificação que já tinha lançamento: atualiza sem perder a categoria escolhida.
       const { data: existente } = await db
         .from('transacoes')
-        .select('id, categoria_id')
+        .select('id, categoria_id, externo_id')
         .eq('user_id', userId)
         .eq('notificacao_id', n.id)
         .maybeSingle()
+      if (existente?.externo_id) {
+        // O banco já confirmou esta linha: valor e conta dele valem mais que os da notificação.
+        await marcar(n.id, 'processada', null)
+        continue
+      }
       if (existente) {
         await db
           .from('transacoes')
@@ -148,11 +154,37 @@ export async function processarNotificacoes(
         continue
       }
 
+      // O Open Finance já trouxe esta movimentação (celular ficou sem internet, por exemplo):
+      // a notificação só se junta a ela. Com cartões de finais diferentes, não é a mesma.
+      const { data: doBanco } = await db
+        .from('transacoes')
+        .select('id, data, conta:contas(instituicao, final_cartao)')
+        .eq('user_id', userId)
+        .eq('origem', 'importacao')
+        .eq('valor', l.valor)
+        .is('notificacao_id', null)
+        .gte('data', new Date(new Date(l.data).getTime() - 86400000).toISOString())
+        .lte('data', new Date(new Date(l.data).getTime() + 5 * 86400000).toISOString())
+      type DoBanco = { id: string; data: string; conta: { instituicao: string | null; final_cartao: string | null } | null }
+      const jaVeio = ((doBanco ?? []) as DoBanco[])
+        .filter((b) => {
+          if (diaBR(b.data) < diaBR(l.data)) return false
+          if (l.instituicao !== 'samsung_wallet' && b.conta?.instituicao !== l.instituicao) return false
+          return !l.final_cartao || !b.conta?.final_cartao || l.final_cartao === b.conta.final_cartao
+        })
+        .sort((a, b) => (a.data < b.data ? -1 : 1))[0]
+      if (jaVeio) {
+        await db.from('transacoes').update({ notificacao_id: n.id }).eq('id', jaVeio.id)
+        await marcar(n.id, 'processada', 'já tinha vindo do banco')
+        resumo.repetidas++
+        continue
+      }
+
       // Mesma compra por outra fonte (Wallet x app do banco): mesmo valor em até 10 minutos.
       const t = new Date(l.data).getTime()
       const { data: candidatos } = await db
         .from('transacoes')
-        .select('id, data, estabelecimento, parcelas_total, categoria_id, conta:contas(monitorada, final_cartao), notificacao:notificacoes_brutas(pacote, titulo, texto, texto_grande)')
+        .select('id, data, estabelecimento, parcelas_total, categoria_id, externo_id, conta:contas(monitorada, final_cartao), notificacao:notificacoes_brutas(pacote, titulo, texto, texto_grande)')
         .eq('user_id', userId)
         .eq('origem', 'notificacao')
         .eq('valor', l.valor)
@@ -165,6 +197,7 @@ export async function processarNotificacoes(
         estabelecimento: string | null
         parcelas_total: number | null
         categoria_id: string | null
+        externo_id?: string | null
         conta: { monitorada: boolean; final_cartao: string | null } | null
         notificacao: { pacote: string; titulo: string | null; texto: string | null; texto_grande: string | null } | null
       }
@@ -178,7 +211,8 @@ export async function processarNotificacoes(
         const candMon = repetido.conta?.monitorada ?? true
         const pNovo = pontos({ ...l, categoria_id })
         const pVelho = pontos({ ...repetido, final_cartao: repetido.conta?.final_cartao })
-        ganha = (monitorada && !candMon) || (monitorada === candMon && pNovo > pVelho)
+        // Linha já confirmada pelo banco nunca perde.
+        ganha = !repetido.externo_id && ((monitorada && !candMon) || (monitorada === candMon && pNovo > pVelho))
       }
 
       const { data: criada, error: eT } = await db

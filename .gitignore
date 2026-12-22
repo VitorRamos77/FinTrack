@@ -27,3 +27,6 @@ dist-ssr
 *.jks
 *.keystore
 .env.local
+
+# Estado local do CLI do Supabase
+supabase/.temp/

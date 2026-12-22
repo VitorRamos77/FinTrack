@@ -19,3 +19,9 @@ npm run dev
 |---|---|
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Site |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` | Assinar o APK sempre com a mesma chave |
+
+## Bancos conectados (Open Finance)
+
+A função `sincronizar-bancos` lê saldos, extratos, cartões, faturas e investimentos pelo Meu Pluggy (só leitura).
+Secrets no Supabase: `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET`. O `pg_cron` chama a função a cada 6 horas; o endereço
+do projeto fica no Vault com o nome `projeto_url`. O lançamento do banco se junta ao que veio por notificação, sem duplicar.
