@@ -105,7 +105,7 @@ export function Bloqueio({ children }: { children: ReactNode }) {
       </div>
       {coberto && (
         <div className="f5-bloqueio" role="dialog" aria-modal="true" aria-label="FinTrack bloqueado">
-          <Porquinho humor="dormindo" tamanho={150} enfeite />
+          <Porquinho tamanho={150} />
           <h1>FinTrack bloqueado</h1>
           <p className="muted">Use a digital (ou o bloqueio de tela) para abrir.</p>
           {erro && <p className="error">{erro}</p>}

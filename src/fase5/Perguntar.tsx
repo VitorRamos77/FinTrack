@@ -96,7 +96,7 @@ export function Perguntar() {
           </button>
         )}
       </div>
-      {conversa.length === 0 && <Porquinho tamanho={120} enfeite />}
+      {conversa.length === 0 && <Porquinho tamanho={120} />}
       <p className="muted small" style={{ margin: 0 }}>
         Pergunte sobre seus gastos em português. A IA consulta seus lançamentos (só leitura) e responde.
       </p>

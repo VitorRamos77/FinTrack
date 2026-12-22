@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 import { brl, dataCurta, limitesDoMes, nomeDoMes } from '../lib/formato'
 import { brlCurto, dataISO, mesCurto, num, useCores } from './util'
 import { Icone, tintaSobre } from '../visual/Icone'
-import { Porquinho, type Humor } from '../visual/Porquinho'
+import { Porquinho } from '../visual/Porquinho'
 import { Roda, type Fatia } from '../visual/Roda'
 import './fase4.css'
 
@@ -104,29 +104,24 @@ function FalaDoPorquinho({ r, mes, atual, temHistorico }: { r: Resumo; mes: stri
   const saldo = num(r.saldo)
   const receitas = num(r.receitas)
   const pct = contraMedia(r)
-  let humor: Humor = 'normal'
   let titulo = `Você gastou ${brl(r.gastos)}${atual ? ' até agora' : ''}.`
   let texto = 'Toque em uma fatia da roda para ver a categoria.'
   if (r.qtd === 0) {
-    humor = 'dormindo'
-    titulo = temHistorico ? `Nada em ${mes}.` : 'Zzz… ainda não vi nenhum gasto.'
-    texto = temHistorico ? 'Nenhum lançamento neste mês.' : 'Conecte seus bancos em Ajustes que eu acordo.'
+    titulo = temHistorico ? `Nada em ${mes}.` : 'Ainda não vi nenhum gasto.'
+    texto = temHistorico ? 'Nenhum lançamento neste mês.' : 'Conecte seus bancos em Ajustes para eu começar.'
   } else if (receitas > 0 && saldo < 0) {
-    humor = 'preocupado'
     titulo = `Saíram ${brl(-saldo)} a mais do que entrou.`
     texto = atual ? 'Vamos segurar um pouco até o fim do mês?' : 'Esse mês fechou no vermelho.'
   } else if (pct != null && pct > 10) {
-    humor = 'preocupado'
     titulo = `Gastos ${pct}% acima da sua média.`
     texto = 'Veja na roda qual categoria pesou mais.'
   } else if (saldo > 0) {
-    humor = 'feliz'
     titulo = `${atual ? 'Estão sobrando' : 'Sobraram'} ${brl(saldo)}!`
     texto = pct != null && pct < 0 ? `E você gastou ${-pct}% menos que a sua média.` : 'Oba, moedinha no cofre.'
   }
   return (
-    <section className={`fala ${humor} largo`}>
-      <Porquinho humor={humor} tamanho={104} />
+    <section className="fala largo">
+      <Porquinho tamanho={112} />
       <div>
         <strong>{titulo}</strong>
         <p>{texto}</p>

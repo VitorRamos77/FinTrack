@@ -180,7 +180,7 @@ export function Lancamentos() {
       {itens === null && !erro && <p className="muted">Carregando…</p>}
       {itens !== null && filtrados.length === 0 && (
         <p className="muted vazio">
-          {itens.length === 0 && <Porquinho humor="dormindo" tamanho={110} enfeite />}
+          {itens.length === 0 && <Porquinho tamanho={110} />}
           {itens.length === 0
             ? 'Nenhum lançamento neste mês. As compras avisadas pelo banco aparecem aqui sozinhas.'
             : 'Nada com esses filtros.'}

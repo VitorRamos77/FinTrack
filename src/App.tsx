@@ -92,7 +92,7 @@ function Login() {
 
   return (
     <main className="card entrada">
-      <Porquinho humor="feliz" tamanho={150} enfeite />
+      <Porquinho tamanho={150} />
       <h1>FinTrack</h1>
       <p className="muted">
         {mode === 'entrar'
@@ -185,7 +185,7 @@ function Home({ session }: { session: Session }) {
       <div className={`pagina aba-${aba}`}>
         <header className="row topo">
           <h1 className="marca">
-            <Porquinho tamanho={40} enfeite />
+            <Porquinho tamanho={40} />
             FinTrack
           </h1>
           <button className="redondo" aria-label="Ajustes" aria-current={aba === 'ajustes' ? 'page' : undefined} onClick={() => ir('ajustes')}>
@@ -225,7 +225,7 @@ function Home({ session }: { session: Session }) {
       </div>
       <nav className="abas" aria-label="Seções">
         <span className="marca">
-          <Porquinho tamanho={44} enfeite />
+          <Porquinho tamanho={44} />
           FinTrack
         </span>
         {ABAS.map((a) => (
