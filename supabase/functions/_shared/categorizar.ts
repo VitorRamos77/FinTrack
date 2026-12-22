@@ -30,7 +30,7 @@ export const PALAVRAS_CHAVE: [string, string[]][] = [
   ['Viagem', ['AIRBNB', 'BOOKING', 'HOTEL', 'POUSADA', 'LATAM', 'GOL LINHAS', 'VOEGOL', 'AZUL LINHAS', 'VOEAZUL', 'DECOLAR', '123MILHAS', '123 VIAGENS', 'TAM CALLCENTER', 'SMILES', 'HURB', 'LOCALIZA', 'MOVIDA', 'UNIDAS', 'HOSTEL']],
   ['Educação', ['ESCOLA', 'ENSINO', 'HACKTHEBOX', 'FACULDADE', 'UNIVERSIDADE', 'CURSO', 'UDEMY', 'ALURA', 'COURSERA', 'LIVRARIA', 'ESTANTE VIRTUAL', 'DUOLINGO', 'COLEGIO']],
   ['Pets', ['PETZ', 'COBASI', 'PET SHOP', 'PETSHOP', 'VETERINARI', 'PETLOVE']],
-  ['Impostos e taxas', ['IOF', 'IMPOSTO', 'DARF', 'DETRAN', 'IPVA', 'IPTU', 'TARIFA', 'ANUIDADE', 'JUROS', 'MULTA', 'RECEITA FEDERAL', 'SEFAZ', 'GRU']],
+  ['Impostos e taxas', ['IOF', 'DARF', 'DETRAN', 'IPVA', 'IPTU', 'TARIFA', 'ANUIDADE', 'JUROS', 'MULTA', 'RECEITA FEDERAL', 'SEFAZ', 'GRU']],
 ]
 
 const SALARIO = ['SALARIO', 'FOLHA', 'PROVENTOS', 'VENCIMENTOS', 'REMUNERACAO', 'PAGAMENTO DE SALARIO']
@@ -46,6 +46,7 @@ export function categoriaPorPalavra(texto: string): string | null {
   // Mercado Pago é meio de pagamento, não supermercado.
   const t = chaveBusca(texto).replace(/MERCADO ?PAGO/g, '').trim()
   if (!t) return null
+  if (/\bIMPOSTO/.test(t)) return 'Impostos e taxas' // senão "POSTO" bate dentro de "IMPOSTO"
   for (const [cat, termos] of PALAVRAS_CHAVE) if (termos.some((p) => bate(t, p))) return cat
   return null
 }

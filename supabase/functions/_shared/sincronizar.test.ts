@@ -2,6 +2,7 @@
 // Pluggy e banco falsos, com dados inventados.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { categoriaPorPalavra } from './categorizar.ts'
 import { sincronizarConexao, type Conexao } from './sincronizar.ts'
 import { traduzir, type ContaPluggy, type Pluggy, type TransacaoPluggy } from './pluggy.ts'
 
@@ -246,4 +247,11 @@ test('carga completa refaz nome e preenche categoria, sem trocar a escolhida', a
   assert.deepEqual([a.categoria_id, a.estabelecimento, a.tipo], ['Mercado', 'SUPERMERCADO SOL', 'despesa'])
   assert.equal(b.categoria_id, 'Delivery')
   assert.equal(t.transacoes.length, 2)
+})
+
+test('palavras que enganam: IMPOSTO não é posto, Mercado Pago não é mercado', () => {
+  assert.equal(categoriaPorPalavra('IMPOSTO - IR/IOF'), 'Impostos e taxas')
+  assert.equal(categoriaPorPalavra('AUTO POSTO SOL'), 'Combustível')
+  assert.equal(categoriaPorPalavra('MERCADO PAGO INSTITUICAO DE PAGAMENTO'), null)
+  assert.equal(categoriaPorPalavra('MERCADO SOL'), 'Mercado')
 })
